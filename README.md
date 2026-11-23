@@ -1,99 +1,202 @@
-# TechNest — Unified E-commerce (HTML, CSS & Vanilla JavaScript)
+# TechNest — Electronics E-commerce Website
 
-An accessible, responsive electronics store built with semantic HTML, CSS and **Vanilla JavaScript ES modules**, powered by the [DummyJSON Products API](https://dummyjson.com/docs/products).
+TechNest is a responsive **electronics e-commerce prototype** built for a three-person JavaScript course project. It uses **HTML5, CSS3, vanilla JavaScript (ES modules)**, and the [DummyJSON Products API](https://dummyjson.com/docs/products).
 
-**All text in the site is English.** Prices use USD. Checkout is simulated; no real transactions, personal information or payment details are collected.
+Users can browse products, search, filter, sort, save favorites, manage a shopping cart, and complete a **simulated checkout**. A demonstration admin page supports product creation, editing, deletion, and resetting locally stored changes.
 
-## Run locally
+> **Educational prototype:** DummyJSON simulates product writes; there is no persistent server-side product database, protected admin account, real payment, or order processing.
 
-1. Open this folder in VS Code.
-2. Run **Live Server** with `index.html` or start a static HTTP server:
+## Quick start
+
+**Requirements:** A modern browser, an internet connection for product data and remote images, and Node.js for the built-in local server and tests.
+
+1. Open the project directory in VS Code or a terminal.
+2. Start the local server:
 
    ```bash
-   python -m http.server 5500
+   npm start
    ```
 
-3. Open `http://localhost:5500/`. Do not use `file://` because ES modules require an HTTP origin.
-4. An internet connection is required for DummyJSON product data and images.
+3. Open **http://localhost:5500/**.
 
-No frontend framework, build tool, or external runtime dependency is required.
+You can use the VS Code **Live Server** extension instead. Avoid opening HTML files directly using `file://`, because the website uses ES modules.
 
-## Pages
+**No `npm install` is needed:** `package.json` declares no external dependencies.
 
-| Page | Purpose |
+### Clone from GitHub
+
+```bash
+git clone git@github.com:barbabarbara/TechNest.git
+cd TechNest
+```
+
+The default branch is `main`; use `git switch feature/api-crud` if you specifically need the integrated feature branch and it exists on the remote.
+
+## Pages and main features
+
+| Page | Features |
 | --- | --- |
-| `index.html` | Home, curated categories, API-powered featured products |
-| `pages/products.html` | Product catalogue, combined search/category filters/price sorting |
-| `pages/product.html` | Product details, wishlist and add-to-cart |
-| `pages/favorites.html` | LocalStorage favorites with empty state |
-| `pages/cart.html` | Quantities, remove, total and simulated checkout |
-| `pages/admin.html` | Create, read, update, delete (DummyJSON simulated API + local browser preview) |
+| `index.html` | Homepage, featured electronics and category links |
+| `pages/products.html` | Catalogue, search, four-category filter, sorting, favorites and cart actions |
+| `pages/product.html` | Individual product details and shopping controls |
+| `pages/favorites.html` | Saved products, add/remove actions and empty state |
+| `pages/cart.html` | Quantities, item removal, totals and simulated checkout |
+| `pages/admin.html` | Simulated product CRUD and **Reset local changes** |
 
-## JavaScript modules
+The supported DummyJSON categories are `smartphones`, `laptops`, `tablets` and `mobile-accessories`. The website uses English interface text and formats prices in USD.
 
-- `js/api.js`: HTTP requests, error handling, supported categories and merged product data.
-- `js/storage.js`: favorites, cart, and local admin changes in `localStorage`.
-- `js/ui.js`: reusable navigation, cards, formatting, accessibility labels and timed toast messages.
-- `js/main.js`, `products.js`, `product-details.js`, `favorites.js`, `cart.js`, `admin.js`: page logic.
+## Technologies
 
-## API CRUD demonstration
+- **HTML5:** semantic pages and accessible forms
+- **CSS3:** shared components, responsive layouts and admin styling
+- **JavaScript ES modules:** DOM manipulation, reusable functions and event handlers
+- **Fetch API / async–await:** HTTP requests and asynchronous feedback
+- **LocalStorage:** favorites, cart and local product overrides
+- **SessionStorage:** five-minute catalogue response cache
+- **Node.js:** zero-dependency development server and built-in test runner
+- **Git/GitHub:** source control, feature branches and pull-request reviews
 
-Products come from four DummyJSON categories: `smartphones`, `laptops`, `tablets` and `mobile-accessories`.
+## Project structure
 
-| Action | HTTP request | Browser result |
+```text
+TechNest/
+├── index.html
+├── pages/
+│   ├── products.html
+│   ├── product.html
+│   ├── favorites.html
+│   ├── cart.html
+│   └── admin.html
+├── css/
+│   ├── style.css
+│   ├── components.css
+│   ├── responsive.css
+│   └── admin.css
+├── js/
+│   ├── api.js
+│   ├── storage.js
+│   ├── ui.js
+│   ├── page-loader.js
+│   ├── catalogue-utils.js
+│   ├── cart-utils.js
+│   ├── main.js
+│   ├── products.js
+│   ├── product.js
+│   ├── favorites.js
+│   ├── cart.js
+│   └── admin.js
+├── assets/
+│   ├── icons/favicon.ico
+│   └── images/
+│       ├── technest-icon.png
+│       ├── technest-logo.png
+│       └── technest-wordmark.png
+├── scripts/serve.mjs
+├── tests/
+│   ├── helpers/browser-mock.js
+│   ├── api-request-behavior.test.js
+│   ├── api.test.js
+│   ├── catalogue-utils.test.js
+│   ├── html-contract.test.js
+│   ├── review-regressions.test.js
+│   ├── storage.test.js
+│   └── ui-utils.test.js
+├── docs/
+│   ├── ACCEPTANCE_CHECKLIST.md
+│   ├── API_INTEGRATION.md
+│   ├── ASSIGNMENT.md
+│   ├── PROJECT_PLAN.md
+│   └── TASKS.md
+├── package.json
+├── README.md
+├── .gitignore
+└── .fallowrc.json
+```
+
+## JavaScript architecture
+
+| Module | Responsibility |
+| --- | --- |
+| `api.js` | DummyJSON requests, caching, timeout, in-flight request sharing, local product overlay |
+| `storage.js` | Browser state for favorites, cart, product overrides and local IDs |
+| `ui.js` | Shared navigation, footer, product cards, price formatting, statuses and toast messages |
+| `page-loader.js` | Reusable loading, error and retry state |
+| `catalogue-utils.js` | Featured selection, searching, filtering and sorting |
+| `cart-utils.js` | Testable cart count and total calculations |
+| `main.js` / `products.js` | Homepage and product catalogue |
+| `product.js` / `favorites.js` / `cart.js` | Product detail, favorites and shopping cart pages |
+| `admin.js` | Local demonstration CRUD interface |
+
+## API behavior and browser persistence
+
+**Reading products:** TechNest requests the four electronics categories using `GET /products/category/{slug}?limit=0&select=...`. Requests run concurrently, reuse an in-flight catalogue request, have a ten-second timeout, and use a five-minute SessionStorage cache. Individual product details and cart entries can be fetched by ID without loading the full catalogue.
+
+**Simulated changes:**
+
+| Operation | API call | Result shown in TechNest |
 | --- | --- | --- |
-| Read | GET `/products/category/{slug}?limit=0` | Show products |
-| Create | POST `/products/add` | New product appears locally |
-| Update | PUT `/products/{id}` | Changes appear locally |
-| Delete | DELETE `/products/{id}` | Product disappears locally |
+| Read | `GET /products/category/{slug}` or `GET /products/{id}` | Read original products and apply local overrides |
+| Create | `POST /products/add` | Save a new browser-local product after the demo response |
+| Update | `PUT /products/{id}` for original products | Save edited fields in browser storage |
+| Delete | `DELETE /products/{id}` for original products | Hide the item in the browser catalogue |
+| Reset | No mutation endpoint | Clear local overrides and restore the original catalogue |
 
-**DummyJSON does not persist POST, PUT or DELETE changes.** To make the demo coherent across pages and browser refreshes, TechNest stores a client-side override in `localStorage` under `technest-store-v2`. Local products use unique IDs starting from 1000001. Updating/deleting local-only products is done in browser state; existing API products use PUT/DELETE. A **Reset local changes** button restores the original API catalogue. The reset only changes the admin overrides; wishlist and cart are separate.
+Products created locally can be edited or removed without requesting a non-existent server record. Reset removes cart/favorite references to those locally created products while preserving unrelated saved items. The browser keeps a monotonically increasing local ID counter to avoid reusing IDs.
 
-### LocalStorage values
+**Storage keys:** `technest-store-v2` (LocalStorage state), `technest-next-local-id-v1` (LocalStorage ID counter), and `technest-products-cache-v1` (SessionStorage cache).
 
-- `favorites`: product IDs.
-- `cart`: `{id, quantity}` entries, with quantities up to 99.
-- `overrides.created`: simulated new products.
-- `overrides.updated`: changes to existing products keyed by API ID.
-- `overrides.deleted`: IDs hidden from the browser preview.
+See [API integration notes](docs/API_INTEGRATION.md) for details and limitations.
 
-No credentials, addresses, payment information, or real orders are stored.
+## Accessibility and interface behavior
 
-## Loading and errors
+The code includes semantic HTML, labeled form fields, keyboard-operable controls, visible focus indicators, image alternative text, skip links, `aria-pressed` favorites, status feedback, and reduced-motion styling. Cart quantity controls attempt to preserve keyboard focus after updates. This does **not** constitute a formal WCAG 2.2 AA certification; manual keyboard and assistive-technology testing is still required.
 
-All fetch calls go through `api.js` and check HTTP response status. Each relevant page shows loading feedback before fetching, clears it on success and displays an error on failure. Admin controls show pending Create/Update/Delete feedback, and the buttons are disabled during requests.
+Temporary toast messages dismiss after approximately 3.5 seconds using `setTimeout()`. Search input is debounced for approximately 180 milliseconds.
 
-## Accessibility
+Navigation and the footer are generated by JavaScript. The full interface therefore requires JavaScript to be enabled.
 
-Semantic headings, main landmarks, screen-reader status regions, labeled fields and controls, `aria-pressed` favorite buttons, focus-visible outlines, skip links, keyboard-usable menus, image alternatives, responsive layouts, and reduced-motion preferences. These are WCAG-oriented implementation choices; they are **not** a formal WCAG 2.2 AA certification. Test with keyboard and automated accessibility tooling before submission.
+## Tests and quality checks
 
-## Timed behavior
-
-The shared `toast()` uses `setTimeout()` to dismiss noncritical feedback after 3.5 seconds. Important confirmation messages such as checkout remain visible on the page.
-
-## Testing
-
-Run:
+Run the automated test suite:
 
 ```bash
 npm test
 ```
 
-The project uses Node's built-in test runner (no third-party dependencies). Browser smoke testing is recommended for mobile navigation, filtering/sorting combinations, favorites, cart quantity, checkout, and all CRUD operations.
+Run JavaScript syntax checks and the same test suite:
 
-## Assignment notes
+```bash
+npm run check
+```
 
-See `docs/ASSIGNMENT.md` for the assignment, `docs/ACCEPTANCE_CHECKLIST.md` for a manual review checklist, and `docs/API_INTEGRATION.md` for the DummyJSON/LocalStorage explanation.
+**Verification on the uploaded project snapshot (23 November 2026): 30 tests passed, 0 failed.** Tests cover API behavior, storage, cart operations and totals, catalogue utilities, HTML/UI contracts, and regression scenarios. Passing these checks does not replace manual browser tests.
 
-## Unified project provenance
+Follow the [acceptance checklist](docs/ACCEPTANCE_CHECKLIST.md) for product workflows, keyboard navigation, responsive layouts, and failure states.
 
-This version consolidates the three submitted TechNest ZIP snapshots:
-- **Existing integrated TechNest:** shared API, admin CRUD + local overrides, branding, multi-page navigation, and reusable UI components.
-- **Frontend/catalogue teammate branch:** reinforced retry/loading controls and combined catalogue search, category filtering, and price sorting.
-- **Shopping teammate branch:** cart item/quantity/total behaviors, favorite and product-detail flows; fixed the earlier `toggleAdd` behavior (repeated Add now increments quantity).
+## Team collaboration
 
-Integration necessarily refactors code, so this list records **feature lineage**, not line-level authorship or individual contribution claims. Confirm the final attribution with teammates before submission.
+The original division of feature areas was:
 
-## Final review
+| Contributor | Primary area |
+| --- | --- |
+| AM | Homepage, product catalogue, navigation, responsive frontend |
+| Isabelle | Product details, favorites, cart and checkout |
+| Integration coordinator | API integration, administration, simulated CRUD, integration and testing |
 
-Run `npm test`, then use `docs/ACCEPTANCE_CHECKLIST.md` for manual keyboard, responsive, mobile-menu, checkout and error-state checks. The tests do not certify WCAG 2.2 AA; browser and assistive-technology testing is required. The project uses a demo API, not an authenticated admin backend.
+The integrated project contains refactoring across these areas. Confirm specific authorship against commits, pull requests and the team's own review; feature responsibility does not imply sole authorship.
+
+## Documentation
+
+- [Original assignment (Swedish)](docs/ASSIGNMENT.md)
+- [Project plan](docs/PROJECT_PLAN.md)
+- [API integration notes](docs/API_INTEGRATION.md)
+- [Team review tasks](docs/TASKS.md)
+- [Manual acceptance checklist](docs/ACCEPTANCE_CHECKLIST.md)
+
+## Limitations
+
+TechNest is a course demonstration, not a production store. Product changes are local to the current browser, checkout is simulated, and admin access is not authenticated. API availability, remote images, browser storage settings and manual accessibility verification are external constraints. No customer addresses or payment data are collected by the demo.
+
+## License
+
+Created for coursework. No separate software license has been specified.

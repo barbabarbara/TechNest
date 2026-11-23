@@ -1,11 +1,9 @@
 /** Pure helpers for catalogue selection, search, filtering and sorting. */
-export const ELECTRONICS_CATEGORIES = Object.freeze([
-  "smartphones", "laptops", "tablets", "mobile-accessories",
-]);
+import { CATEGORIES } from "./api.js";
 
 /** Feature at most two products from each category for a balanced homepage. */
 export function selectFeatured(products, perCategory = 2) {
-  return ELECTRONICS_CATEGORIES.flatMap(category =>
+  return CATEGORIES.flatMap(category =>
     products.filter(product => product.category === category).slice(0, perCategory)
   );
 }
@@ -19,6 +17,6 @@ export function filterProducts(products, { query = "", category = "all", sort = 
   );
   if (sort === "low") result.sort((a, b) => a.price - b.price);
   else if (sort === "high") result.sort((a, b) => b.price - a.price);
-  else if (sort === "name") result.sort((a, b) => a.title.localeCompare(b.title));
+  else if (sort === "name") result.sort((a, b) => String(a.title ?? "").localeCompare(String(b.title ?? "")));
   return result;
 }

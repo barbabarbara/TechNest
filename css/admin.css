@@ -1,3 +1,94 @@
+/* Admin rules consolidated from shared components.css. */
+.admin-form label {
+  display: block;
+  font-size: 0.81rem;
+  font-weight: 700;
+  margin: 19px 0 7px;
+}
+.admin-form input,
+.admin-form select,
+.admin-form textarea {
+  width: 100%;
+  border: 1px solid #d9dce4;
+  border-radius: 10px;
+  background: #fff;
+  padding: 11px 12px;
+  color: var(--ink);
+  font-size: 0.88rem;
+}
+.admin-layout {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
+}
+.admin-form {
+  position: sticky;
+  top: 100px;
+}
+.admin-form textarea {
+  resize: vertical;
+}
+.admin-products.busy {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.admin-row {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: 17px 0;
+}
+.admin-row strong {
+  font-size: 0.85rem;
+}
+.admin-row p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+.admin-buttons {
+  display: flex;
+  gap: 8px;
+}
+.admin-list .section-heading {
+  align-items: center;
+}
+.admin-layout {
+  margin-bottom: 40px;
+}
+.admin-list {
+  min-width: 0;
+}
+.admin-list .section-heading {
+  align-items: center;
+}
+.admin-list .section-heading p {
+  margin: 5px 0 0;
+}
+.admin-row > div:first-child {
+  min-width: 0;
+}
+.admin-row strong {
+  overflow-wrap: anywhere;
+}
+.admin-buttons {
+  flex: 0 0 auto;
+}
+.admin-form {
+  scroll-margin-top: 110px;
+}
+.admin-form input:focus-visible,
+.admin-form select:focus-visible,
+.admin-form textarea:focus-visible {
+  border-color: var(--blue);
+}
+.admin-list .status.error {
+  margin-bottom: 14px;
+}
+
 /** Admin-page-only refinements. Shared layout lives in the other stylesheets. */
 .admin-layout {
   grid-template-columns: 360px minmax(0, 1fr);

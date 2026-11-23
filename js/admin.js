@@ -1,7 +1,7 @@
 /** TechNest administration: simulated API CRUD with a persistent local preview. */
 import { CATEGORIES, getProducts, createProduct, updateProduct, deleteProduct } from "./api.js";
-import { getOverrides, saveOverrides, resetOverrides, removeDeletedProductReferences } from "./storage.js";
-import { initLayout, $, escapeHTML, money, showStatus, toast } from "./ui.js";
+import { getOverrides, saveOverrides, resetOverrides, removeDeletedProductReferences, nextLocalProductId, LOCAL_PRODUCT_ID_START } from "./storage.js";
+import { initLayout, $, escapeHTML, formatPrice, showStatus, showToast } from "./ui.js";
 
 initLayout();
 const form = $("#product-form");
@@ -11,8 +11,8 @@ const cancel = $("#cancel-edit");
 let products = [];
 let busy = false;
 
-function feedback(message, kind = "") { showStatus("#admin-feedback", message, kind); }
-function toggleBusy(value, label = "Working...") {
+function showFeedback(message, kind = "") { showStatus("#admin-feedback", message, kind); }
+function setBusy(value, label = "Working...") {
   busy = value;
   [...form.elements].forEach(control => { control.disabled = value; });
   list.classList.toggle("busy", value);
@@ -26,7 +26,7 @@ function resetForm() {
   submit.textContent = "Create product";
   cancel.hidden = true;
 }
-function showProducts() {
+function renderProducts() {
   $("#admin-count").textContent = `${products.length} products`;
   list.replaceChildren();
   if (!products.length) {
@@ -44,7 +44,7 @@ function showProducts() {
     const title = document.createElement("strong");
     title.textContent = product.title;
     const details = document.createElement("p");
-    details.textContent = `${product.category} · ${money(product.price)} · Stock ${product.stock ?? "N/A"} · ID ${product.id}`;
+    details.textContent = `${product.category} · ${formatPrice(product.price)} · Stock ${product.stock ?? "N/A"} · ID ${product.id}`;
     info.append(title, details);
     const controls = document.createElement("div");
     controls.className = "admin-buttons";
@@ -62,11 +62,11 @@ function showProducts() {
   }
   list.append(fragment);
 }
-async function refresh() {
+async function loadProducts() {
   showStatus("#admin-status", "Loading electronics from DummyJSON...");
   try {
     products = await getProducts({ fresh: true });
-    showProducts();
+    renderProducts();
     showStatus("#admin-status", "");
     $("#admin-retry").hidden = true;
   } catch (error) {
@@ -85,17 +85,17 @@ function getFormData() {
     thumbnail: $("#admin-image").value.trim(),
   };
 }
-function validate(data) {
+function validate(productData) {
   if (!form.reportValidity()) return false;
-  if (!data.title || !CATEGORIES.includes(data.category) || !Number.isFinite(data.price) || data.price <= 0 || !Number.isInteger(data.stock) || data.stock < 0) {
-    feedback("Enter a valid product name, category, price and stock quantity.", "error");
+  if (!productData.title || !CATEGORIES.includes(productData.category) || !Number.isFinite(productData.price) || productData.price <= 0 || !Number.isInteger(productData.stock) || productData.stock < 0) {
+    showFeedback("Enter a valid product name, category, price and stock quantity.", "error");
     return false;
   }
   return true;
 }
 function editProduct(id) {
   const product = products.find(item => item.id === id);
-  if (!product) return feedback("The selected product no longer exists.", "error");
+  if (!product) return showFeedback("The selected product no longer exists.", "error");
   $("#edit-id").value = String(product.id);
   $("#admin-title").value = product.title;
   $("#admin-category").value = product.category;
@@ -106,7 +106,7 @@ function editProduct(id) {
   $("#form-title").textContent = `Edit product`;
   submit.textContent = "Save changes";
   cancel.hidden = false;
-  feedback(`Editing ${product.title}`);
+  showFeedback(`Editing ${product.title}`);
   form.scrollIntoView({ behavior: "smooth", block: "start" });
   $("#admin-title").focus({ preventScroll: true });
 }
@@ -114,38 +114,38 @@ function editProduct(id) {
 async function saveProduct(event) {
   event.preventDefault();
   if (busy) return;
-  const data = getFormData();
-  if (!validate(data)) return;
+  const productData = getFormData();
+  if (!validate(productData)) return;
   const id = $("#edit-id").value ? Number($("#edit-id").value) : null;
   const original = id === null ? null : products.find(product => product.id === id);
-  if (id !== null && !original) return feedback("The selected product no longer exists.", "error");
-  toggleBusy(true, id === null ? "Creating product..." : "Saving product...");
-  feedback(id === null ? "Creating product through DummyJSON..." : "Updating product...");
+  if (id !== null && !original) return showFeedback("The selected product no longer exists.", "error");
+  setBusy(true, id === null ? "Creating product..." : "Saving product...");
+  showFeedback(id === null ? "Creating product through DummyJSON..." : "Updating product...");
   try {
     const overrides = getOverrides();
     if (id === null) {
       // DummyJSON POST confirms creation, but does not persist it.
-      await createProduct(data);
-      const localId = Math.max(1000000, ...overrides.created.map(product => product.id), ...overrides.deleted.filter(id => id >= 1000000)) + 1;
-      overrides.created.unshift({ ...data, id: localId, brand: "TechNest", rating: 0 });
-    } else if (original.id >= 1000000) {
+      await createProduct(productData);
+      const localId = nextLocalProductId();
+      overrides.created.unshift({ ...productData, id: localId, brand: "TechNest", rating: 0 });
+    } else if (original.id >= LOCAL_PRODUCT_ID_START) {
       const index = overrides.created.findIndex(product => product.id === id);
       if (index < 0) throw new Error("Local product not found.");
-      overrides.created[index] = { ...overrides.created[index], ...data };
+      overrides.created[index] = { ...overrides.created[index], ...productData };
     } else {
-      await updateProduct(id, data);
-      overrides.updated[id] = { ...(overrides.updated[id] || {}), ...data };
+      await updateProduct(id, productData);
+      overrides.updated[id] = { ...(overrides.updated[id] || {}), ...productData };
     }
     saveOverrides(overrides);
     products = await getProducts();
-    showProducts();
+    renderProducts();
     resetForm();
-    feedback(id === null ? "Product created. Saved in this browser's demo catalogue." : "Product updated. Saved in this browser's demo catalogue.", "success");
-    toast(id === null ? "Product created" : "Product updated");
+    showFeedback(id === null ? "Product created. Saved in this browser's demo catalogue." : "Product updated. Saved in this browser's demo catalogue.", "success");
+    showToast(id === null ? "Product created" : "Product updated");
   } catch (error) {
-    feedback(`Unable to save product: ${error.message}`, "error");
+    showFeedback(`Unable to save product: ${error.message}`, "error");
   } finally {
-    toggleBusy(false);
+    setBusy(false);
   }
 }
 async function removeProduct(id) {
@@ -153,12 +153,12 @@ async function removeProduct(id) {
   const product = products.find(entry => entry.id === id);
   if (!product) return;
   if (!window.confirm(`Delete "${product.title}" from your demo catalogue?`)) return;
-  toggleBusy(true, "Deleting product...");
-  feedback(`Deleting ${product.title}...`);
+  setBusy(true, "Deleting product...");
+  showFeedback(`Deleting ${product.title}...`);
   try {
-    if (id < 1000000) await deleteProduct(id);
+    if (id < LOCAL_PRODUCT_ID_START) await deleteProduct(id);
     const overrides = getOverrides();
-    if (id < 1000000) {
+    if (id < LOCAL_PRODUCT_ID_START) {
       overrides.deleted = [...new Set([...overrides.deleted, id])];
     }
     overrides.created = overrides.created.filter(entry => entry.id !== id);
@@ -166,30 +166,35 @@ async function removeProduct(id) {
     saveOverrides(overrides);
     removeDeletedProductReferences([id]);
     products = await getProducts();
-    showProducts();
+    renderProducts();
     if ($("#edit-id").value === String(id)) resetForm();
-    feedback(`"${product.title}" removed from the demo catalogue.`, "success");
-    toast("Product deleted");
+    showFeedback(`"${product.title}" removed from the demo catalogue.`, "success");
+    showToast("Product deleted");
   } catch (error) {
-    feedback(`Unable to delete product: ${error.message}`, "error");
-  } finally { toggleBusy(false); }
+    showFeedback(`Unable to delete product: ${error.message}`, "error");
+  } finally { setBusy(false); }
 }
 
 list.addEventListener("click", event => {
   const edit = event.target.closest("[data-edit]");
-  const deletion = event.target.closest("[data-delete]");
+  const deleteButton = event.target.closest("[data-delete]");
   if (edit) editProduct(Number(edit.dataset.edit));
-  if (deletion) void removeProduct(Number(deletion.dataset.delete));
+  if (deleteButton) void removeProduct(Number(deleteButton.dataset.delete));
 });
 form.addEventListener("submit", saveProduct);
-cancel.addEventListener("click", () => { if (!busy) { resetForm(); feedback("Editing cancelled."); } });
+cancel.addEventListener("click", () => { if (!busy) { resetForm(); showFeedback("Editing cancelled."); } });
 $("#reset-admin").addEventListener("click", async () => {
   if (busy || !window.confirm("Reset all locally created, edited and deleted products?")) return;
-  resetOverrides();
-  resetForm();
-  products = await getProducts();
-  showProducts();
-  feedback("Local product changes reset.", "success");
+  setBusy(true, "Resetting...");
+  try {
+    resetOverrides();
+    resetForm();
+    products = await getProducts();
+    renderProducts();
+    showFeedback("Local product changes reset. Removed demo products were also cleared from cart and favorites.", "success");
+  } catch (error) {
+    showFeedback(`Unable to reload products: ${error.message}`, "error");
+  } finally { setBusy(false); }
 });
-$("#admin-retry").addEventListener("click", refresh);
-await refresh();
+$("#admin-retry").addEventListener("click", loadProducts);
+await loadProducts();

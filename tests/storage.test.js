@@ -1,13 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-const map = new Map();
-globalThis.localStorage = {
-  getItem: key => map.has(key) ? map.get(key) : null,
-  setItem: (key, value) => map.set(key, value),
-};
-globalThis.window = { dispatchEvent: () => {} };
-globalThis.Event = class { constructor(type) { this.type = type; } };
+import { installBrowserMocks } from "./helpers/browser-mock.js";
+const map = installBrowserMocks();
 const storage = await import('../js/storage.js');
 
 function reset() { map.clear(); }

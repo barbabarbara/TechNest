@@ -19,7 +19,7 @@
   }
 }
 @media (max-width: 760px) {
-  .shell {
+  .site-container {
     width: calc(100% - 32px);
   }
   .header-inner {
@@ -224,51 +224,30 @@
   }
 }
 
-/* --- Compact footer on tablets and phones --- */
+/* A single set of footer breakpoints avoids conflicting overrides. */
 @media (max-width: 900px) {
-  .site-footer .footer-inner {
-    flex-wrap: wrap;
-    gap: 12px 24px;
-  }
-  .site-footer .footer-links {
-    justify-content: flex-start;
-  }
-}
-
-@media (max-width: 600px) {
-  .site-footer .footer-inner {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-  }
-  .site-footer .footer-links {
-    gap: 6px 16px;
-  }
-  .site-footer .shell {
-    width: calc(100% - 32px);
-  }
-}
-
-/* Footer: preserve a horizontal link row at desktop and tablet widths. */
-@media (min-width: 761px) {
-  .site-footer .footer-inner {
-    flex-direction: row;
-    align-items: center;
-  }
-  .site-footer .footer-links {
-    flex-direction: row;
-    gap: 8px 20px;
-  }
+  .site-footer .footer-inner { flex-wrap: wrap; gap: 12px 24px; }
+  .site-footer .footer-links { justify-content: flex-start; }
 }
 @media (max-width: 760px) {
-  .site-footer .footer-inner {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .site-footer .footer-links {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 6px 16px;
-  }
+  .site-footer .footer-inner { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .site-footer .footer-links { display: flex; flex-direction: row; flex-wrap: wrap; gap: 6px 16px; }
+  .site-footer .site-container { width: calc(100% - 32px); }
+}
+
+/* Catalogue filter panel adapts without changing the JS filter controls. */
+@media (min-width: 761px) and (max-width: 1020px) {
+  .catalogue { grid-template-columns: 246px minmax(0, 1fr); gap: 24px; }
+  .filters { padding: 23px 18px; }
+}
+@media (max-width: 760px) {
+  .filters { top: auto; padding: 24px; margin-bottom: 30px; }
+  .filters-heading { margin-bottom: 18px; padding-bottom: 17px; }
+  .filters-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+  .filter-field-search { grid-column: 1 / -1; }
+  .filters .reset { margin-top: 20px; }
+}
+@media (max-width: 440px) {
+  .filters { padding: 21px 18px; }
+  .filters-fields { grid-template-columns: 1fr; gap: 15px; }
 }

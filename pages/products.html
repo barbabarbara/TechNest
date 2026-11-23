@@ -1,3 +1,135 @@
-<!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f5f7"><meta name="description" content="TechNest — beautifully simple electronics shopping."><title>Shop | TechNest</title><link rel="icon" href="../assets/images/technest-icon.png"><link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/components.css"><link rel="stylesheet" href="../css/responsive.css"></head>
-<body data-root="../" data-page="products"><a class="skip-link" href="#main">Skip to content</a><div id="site-header"></div><main id="main"><section class="page-heading shell"><p class="eyebrow">THE TECHNEST COLLECTION</p><h1>Explore our electronics.</h1><p>Find the right tech for your next chapter.</p></section><section class="shell catalogue"><aside class="filters panel"><h2>Refine your search</h2><label for="search">Search products</label><input id="search" type="search" placeholder="Search by name…" autocomplete="off"><label for="category">Category</label><select id="category"><option value="all">All electronics</option><option value="smartphones">Smartphones</option><option value="laptops">Laptops</option><option value="tablets">Tablets</option><option value="mobile-accessories">Accessories</option></select><label for="sort">Sort by</label><select id="sort"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="name">Name: A to Z</option></select><button class="text-link reset" id="reset-filters" type="button">Clear filters ↺</button></aside><div class="catalogue-main"><div class="catalogue-top"><h2>All products <span id="result-count"></span></h2><p>Find something you love.</p></div><div id="products-status" class="status" role="status">Loading products…</div><button type="button" class="button subtle small" id="products-retry" hidden>Try again</button><div id="product-grid" class="product-grid"></div><div id="empty-results" class="empty-state" hidden><h3>No matching products</h3><p>Try another name or category.</p></div></div></section></main><div id="site-footer"></div><div id="toast" role="status" aria-live="polite"></div><script type="module" src="../js/products.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <meta content="#f5f5f7" name="theme-color"/>
+  <meta content="TechNest — beautifully simple electronics shopping." name="description"/>
+  <title>
+   Shop | TechNest
+  </title>
+  <link href="../assets/images/technest-icon.png" rel="icon"/>
+  <link href="../css/style.css" rel="stylesheet"/>
+  <link href="../css/components.css" rel="stylesheet"/>
+  <link href="../css/responsive.css" rel="stylesheet"/>
+ </head>
+ <body data-page="products" data-root="../">
+  <a class="skip-link" href="#main">
+   Skip to content
+  </a>
+  <div id="site-header">
+  </div>
+  <noscript>
+   <nav aria-label="Navigation without JavaScript" class="site-container">
+    <a href="../index.html">
+     Home
+    </a>
+    ·
+    <a href="products.html">
+     Products
+    </a>
+    ·
+    <a href="favorites.html">
+     Favorites
+    </a>
+    ·
+    <a href="cart.html">
+     Cart
+    </a>
+    <p>
+     Enable JavaScript to use shopping features.
+    </p>
+   </nav>
+  </noscript>
+  <main id="main">
+   <section class="page-heading site-container">
+    <p class="eyebrow">
+     THE TECHNEST COLLECTION
+    </p>
+    <h1>
+     Explore our electronics.
+    </h1>
+    <p>
+     Find the right tech for your next chapter.
+    </p>
+   </section>
+   <section class="site-container catalogue">
+    <aside class="filters panel" aria-labelledby="filters-title">
+      <div class="filters-heading">
+        <span class="filters-eyebrow">SHOP YOUR WAY</span>
+        <h2 id="filters-title">Refine your search</h2>
+        <p>Find exactly what you need.</p>
+      </div>
+
+      <div class="filters-fields">
+        <div class="filter-field filter-field-search">
+          <label for="search">Search products</label>
+          <input autocomplete="off" id="search" type="search"
+            placeholder="Search by name…" />
+        </div>
+
+        <div class="filter-field">
+          <label for="category">Category</label>
+          <select id="category">
+            <option value="all">All electronics</option>
+            <option value="smartphones">Smartphones</option>
+            <option value="laptops">Laptops</option>
+            <option value="tablets">Tablets</option>
+            <option value="mobile-accessories">Accessories</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="sort">Sort by</label>
+          <select id="sort">
+            <option value="featured">Featured</option>
+            <option value="low">Price: low to high</option>
+            <option value="high">Price: high to low</option>
+            <option value="name">Name: A to Z</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="text-link reset" id="reset-filters" type="button">
+        <span aria-hidden="true">↺</span> Clear filters
+      </button>
+    </aside>
+    <div class="catalogue-main">
+     <div class="catalogue-top">
+      <h2>
+       All products
+       <span id="result-count">
+       </span>
+      </h2>
+      <p>
+       Find something you love.
+      </p>
+     </div>
+     <div class="status" id="products-status" role="status">
+      Loading products…
+     </div>
+     <button class="button subtle small" hidden="" id="products-retry" type="button">
+      Try again
+     </button>
+     <div class="product-grid" id="product-grid">
+     </div>
+     <div class="empty-state" hidden="" id="empty-results">
+      <h3>
+       No matching products
+      </h3>
+      <p>
+       Try another name or category.
+      </p>
+     </div>
+    </div>
+   </section>
+  </main>
+  <div id="site-footer">
+  </div>
+  <div aria-live="polite" id="toast" role="status">
+  </div>
+  <script src="../js/products.js" type="module">
+  </script>
+ </body>
+</html>
+

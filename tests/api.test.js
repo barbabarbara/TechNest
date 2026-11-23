@@ -1,13 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-const store = new Map();
-globalThis.localStorage = {
-  getItem: key => store.get(key) ?? null,
-  setItem: (key, value) => store.set(key, value),
-};
-globalThis.window = { dispatchEvent() {} };
-globalThis.Event = class { constructor(type) { this.type = type; } };
+import { installBrowserMocks } from "./helpers/browser-mock.js";
+installBrowserMocks();
 const calls = [];
 const samples = {
   smartphones: [{ id: 1, category: 'smartphones', title: 'Phone', price: 100 }],

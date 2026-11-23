@@ -17,16 +17,18 @@
   <body data-root="../" data-page="cart">
     <a class="skip-link" href="#main">Skip to content</a>
     <div id="site-header"></div>
+    <noscript><nav class="site-container" aria-label="Navigation without JavaScript"><a href="../index.html">Home</a> · <a href="products.html">Products</a> · <a href="favorites.html">Favorites</a> · <a href="cart.html">Cart</a><p>Enable JavaScript to use shopping features.</p></nav></noscript>
     <main id="main">
-      <section class="page-heading shell">
+      <section class="page-heading site-container">
         <p class="eyebrow">ALMOST THERE</p>
         <h1>Your bag.</h1>
         <p>Review your picks before checking out.</p>
       </section>
-      <section class="shell cart-layout section compact">
+      <section class="site-container cart-layout section compact">
         <div>
           <p id="cart-status" class="status" role="status">Loading cart...</p><button type="button" class="button subtle small" id="cart-retry" hidden>Try again</button>
           <div id="cart-items" class="cart-items"></div>
+          <p id="cart-announcement" class="visually-hidden" role="status" aria-live="polite"></p>
           <div id="cart-empty" class="empty-state" hidden>
             <div class="empty-icon">⌑</div>
             <h2>Your bag is empty</h2>
@@ -51,7 +53,7 @@
           </p>
         </aside>
       </section>
-      <div class="shell">
+      <div class="site-container">
         <div
           id="order-confirmation"
           role="status"

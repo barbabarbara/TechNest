@@ -1,74 +1,21 @@
 
-"use strict";
-
-/**
- * @file ui.js
- * @description Shared user interface functionality for TechNest.
- *
- * This module provides reusable functionality across all pages:
- *
- * - Website header and navigation.
- * - Compact premium footer.
- * - Responsive mobile navigation.
- * - Shopping cart and favorite counters.
- * - Product cards generated from API data.
- * - Safe HTML rendering.
- * - Currency formatting.
- * - Product image handling.
- * - Loading, success, and error messages.
- * - Temporary notifications using setTimeout().
- * - Add-to-cart and favorite button interactions.
- *
- * The module works with storage.js and is shared across
- * the TechNest website.
- */
-
-// --- Imports ---
-
 import {
   getCart,
   getFavorites,
   toggleFavorite,
   addToCart,
 } from "./storage.js";
+export const rootPath = document.body.dataset.root || "./";
 
-// --- Configuration ---
-
-// Relative path to the project root.
-// Homepage: "./"
-// Pages inside pages/: "../"
-export const root = document.body.dataset.root || "./";
-
-// --- DOM Helpers ---
-
-/**
- * Selects the first HTML element matching a CSS selector.
- *
- * @param {string} selector - CSS selector.
- * @returns {Element|null} Matching element or null.
- */
 export const $ = (selector) => document.querySelector(selector);
 
-/**
- * Converts a number into a formatted USD price.
- *
- * @param {number|string} value - Product price.
- * @returns {string} Formatted currency.
- */
-export function money(value) {
+export function formatPrice(value) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
   }).format(Number(value) || 0);
 }
 
-/**
- * Escapes characters that could otherwise be interpreted
- * as HTML markup.
- *
- * @param {unknown} value - Value to escape.
- * @returns {string} Safe HTML text.
- */
 export function escapeHTML(value) {
   const characters = {
     "&": "&amp;",
@@ -84,30 +31,13 @@ export function escapeHTML(value) {
   );
 }
 
-// --- Product URLs and Images ---
-
-/**
- * Builds a URL to an individual product page.
- *
- * @param {number|string} id - Product ID.
- * @returns {string} Product details URL.
- */
 export function productUrl(id) {
   return (
-    `${root}pages/product.html?id=` +
+    `${rootPath}pages/product.html?id=` +
     encodeURIComponent(id)
   );
 }
 
-/**
- * Returns a valid product image URL.
- *
- * Uses the thumbnail first, then the first image.
- * Falls back to the TechNest icon if necessary.
- *
- * @param {Object} product - Product information.
- * @returns {string} Product image URL.
- */
 export function imageUrl(product) {
   const value =
     product.thumbnail ||
@@ -126,21 +56,12 @@ export function imageUrl(product) {
     }
   }
 
-  return `${root}assets/images/technest-icon.png`;
+  return `${rootPath}assets/images/technest-icon.png`;
 }
-
-// --- Notifications ---
 
 let toastTimeout;
 
-/**
- * Displays a temporary notification.
- *
- * setTimeout() hides the notification after 3.5 seconds.
- *
- * @param {string} message - Notification message.
- */
-export function toast(message) {
+export function showToast(message) {
   const element = $("#toast");
 
   if (!element) {
@@ -158,13 +79,6 @@ export function toast(message) {
   }, 3500);
 }
 
-/**
- * Displays a status message for loading, success, or errors.
- *
- * @param {string} selector - Target element selector.
- * @param {string} message - Message to display.
- * @param {string} type - Optional status type.
- */
 export function showStatus(
   selector,
   message = "",
@@ -185,11 +99,10 @@ export function showStatus(
   element.hidden = !message;
 }
 
-// --- Navigation Counters ---
+export function formatCategory(category) {
+  return String(category || "Electronics").replaceAll("-", " ");
+}
 
-/**
- * Updates cart and favorite counters in the navigation.
- */
 export function updateBadges() {
   const cartQuantity = getCart().reduce(
     (total, entry) => total + entry.quantity,
@@ -202,30 +115,22 @@ export function updateBadges() {
     .querySelectorAll("[data-cart-count]")
     .forEach((element) => {
       element.textContent = cartQuantity;
+      element.closest("a")?.setAttribute("aria-label", `Cart, ${cartQuantity} items`);
     });
 
   document
     .querySelectorAll("[data-favorite-count]")
     .forEach((element) => {
       element.textContent = favoriteQuantity;
+      element.closest("a")?.setAttribute("aria-label", `Favorites, ${favoriteQuantity} saved products`);
     });
 }
 
-// --- Shared Header and Footer ---
-
-/**
- * Creates the shared website header and footer.
- *
- * The same navigation and footer appear on every page.
- * Relative links are generated using the root variable.
- */
 export function initLayout() {
   const headerContainer = $("#site-header");
   const footerContainer = $("#site-footer");
 
   const currentPage = document.body.dataset.page;
-
-  // --- Navigation Links ---
 
   const paths = [
     ["Home", "index.html", "home"],
@@ -234,8 +139,6 @@ export function initLayout() {
     ["Cart", "pages/cart.html", "cart"],
     ["Admin", "pages/admin.html", "admin"],
   ];
-
-  // --- Render Header ---
 
   if (headerContainer) {
     const navigationLinks = paths
@@ -255,7 +158,7 @@ export function initLayout() {
             <span
               class="nav-count"
               data-favorite-count
-              aria-label="saved products"
+              aria-hidden="true"
             >0</span>
           `;
         }
@@ -265,13 +168,13 @@ export function initLayout() {
             <span
               class="nav-count"
               data-cart-count
-              aria-label="items in cart"
+              aria-hidden="true"
             >0</span>
           `;
         }
 
         return `
-          <a href="${root}${path}" ${currentAttribute}>
+          <a href="${rootPath}${path}" ${currentAttribute}>
             ${name}${counter}
           </a>
         `;
@@ -280,16 +183,14 @@ export function initLayout() {
 
     headerContainer.innerHTML = `
       <header class="site-header">
-        <div class="shell header-inner">
-
-          <!-- TechNest Brand -->
+        <div class="site-container header-inner">
           <a
-            href="${root}index.html"
+            href="${rootPath}index.html"
             class="brand"
             aria-label="TechNest homepage"
           >
             <img
-              src="${root}assets/images/technest-icon.png"
+              src="${rootPath}assets/images/technest-icon.png"
               width="34"
               height="34"
               alt=""
@@ -299,8 +200,6 @@ export function initLayout() {
               TechNest<span class="brand-dot">.</span>
             </span>
           </a>
-
-          <!-- Mobile Menu Button -->
           <button
             id="menu-toggle"
             class="menu-toggle"
@@ -311,8 +210,6 @@ export function initLayout() {
           >
             ☰
           </button>
-
-          <!-- Main Navigation -->
           <nav
             id="primary-navigation"
             class="primary-nav"
@@ -326,18 +223,14 @@ export function initLayout() {
     `;
   }
 
-  // --- Render Compact Premium Footer ---
-
   if (footerContainer) {
     footerContainer.innerHTML = `
       <footer class="site-footer">
 
-        <div class="shell footer-inner">
-
-          <!-- Brand and Description -->
+        <div class="site-container footer-inner">
           <div class="footer-brand-group">
             <a
-              href="${root}index.html"
+              href="${rootPath}index.html"
               class="footer-brand"
             >
               TechNest<span>.</span>
@@ -347,21 +240,19 @@ export function initLayout() {
               Thoughtful technology for everyday life.
             </p>
           </div>
-
-          <!-- Footer Navigation -->
           <nav
             class="footer-links"
             aria-label="Footer navigation"
           >
-            <a href="${root}pages/products.html">
+            <a href="${rootPath}pages/products.html">
               Products
             </a>
 
-            <a href="${root}pages/favorites.html">
+            <a href="${rootPath}pages/favorites.html">
               Favorites
             </a>
 
-            <a href="${root}pages/admin.html">
+            <a href="${rootPath}pages/admin.html">
               Product management
             </a>
 
@@ -375,9 +266,7 @@ export function initLayout() {
           </nav>
 
         </div>
-
-        <!-- Copyright -->
-        <div class="shell footer-bottom">
+        <div class="site-container footer-bottom">
           © 2026 TechNest · Student project ·
           Simulated orders only
         </div>
@@ -386,17 +275,10 @@ export function initLayout() {
     `;
   }
 
-  // --- Mobile Navigation ---
-
   const menuToggle = $("#menu-toggle");
   const navigation = $("#primary-navigation");
 
   if (menuToggle && navigation) {
-    /**
-     * Opens or closes the mobile navigation.
-     *
-     * @param {boolean} open - Whether the menu should be open.
-     */
     function setMenuOpen(open) {
       navigation.classList.toggle("open", open);
 
@@ -434,8 +316,6 @@ export function initLayout() {
     });
   }
 
-  // --- Initialize Counters ---
-
   updateBadges();
 
   // Update counters when storage data changes.
@@ -444,31 +324,27 @@ export function initLayout() {
     updateBadges,
   );
 
-  // --- Global Product Button Interactions ---
-
   document.addEventListener("click", (event) => {
     if (!(event.target instanceof Element)) {
       return;
     }
 
-    const favoriteButton = event.target.closest("[data-fav]");
-    const cartButton = event.target.closest("[data-add]");
-
-    // --- Favorite Button ---
+    const favoriteButton = event.target.closest("[data-favorite-id]");
+    const cartButton = event.target.closest("[data-add-to-cart]");
 
     if (favoriteButton) {
       event.preventDefault();
 
-      const productId = favoriteButton.dataset.fav;
+      const productId = favoriteButton.dataset.favoriteId;
 
       try {
         const active = toggleFavorite(productId);
 
         // Update all favorite buttons for the same product.
         document
-          .querySelectorAll("[data-fav]")
+          .querySelectorAll("[data-favorite-id]")
           .forEach((button) => {
-            if (button.dataset.fav !== productId) {
+            if (button.dataset.favoriteId !== productId) {
               return;
             }
 
@@ -479,31 +355,20 @@ export function initLayout() {
               String(active),
             );
 
-            button.setAttribute(
-              "aria-label",
-              active
-                ? "Remove from favorites"
-                : "Add to favorites",
-            );
-
             button.textContent = active ? "♥" : "♡";
           });
 
-        updateBadges();
-
-        toast(
+        showToast(
           active
             ? "Added to favorites"
             : "Removed from favorites",
         );
       } catch (error) {
-        toast(error.message);
+        showToast(error.message);
       }
 
       return;
     }
-
-    // --- Add to Cart Button ---
 
     if (cartButton) {
       event.preventDefault();
@@ -513,81 +378,53 @@ export function initLayout() {
       }
 
       try {
-        const productId = cartButton.dataset.add;
+        const productId = cartButton.dataset.addToCart;
 
         addToCart(productId);
 
-        updateBadges();
-
-        toast("Added to cart");
+        showToast("Added to cart");
       } catch (error) {
-        toast(error.message);
+        showToast(error.message);
       }
     }
   });
 }
 
-// --- Product Card Component ---
-
-/**
- * Generates the HTML for a product card.
- *
- * Used on the homepage, catalogue, and other product lists.
- *
- * @param {Object} product - Product data from DummyJSON.
- * @returns {string} Product card HTML.
- */
-export function productCard(product) {
+export function productCard(product, favoriteIds = null) {
   const productId = product.id;
 
-  const isFavorite = getFavorites().includes(
-    Number(productId),
-  );
+  const favoriteSelected = (favoriteIds || new Set(getFavorites())).has(Number(productId));
 
   const soldOut = Number(product.stock) === 0;
 
-  const categoryName = String(
-    product.category || "Electronics",
-  ).replaceAll("-", " ");
+  const categoryName = formatCategory(product.category);
 
   const brandName = product.brand || categoryName;
 
-  const favoriteSymbol = isFavorite ? "♥" : "♡";
+  const favoriteSymbol = favoriteSelected ? "♥" : "♡";
 
-  const favoriteLabel = isFavorite
-    ? "Remove from favorites"
-    : "Add to favorites";
+  const favoriteLabel = "Toggle favorite";
 
   const buttonLabel = soldOut ? "Sold out" : "+ Add";
 
   return `
     <article class="product-card">
-
-      <!-- Product Image -->
-      <a
-        class="product-photo"
-        href="${productUrl(productId)}"
-        aria-label="View ${escapeHTML(product.title)}"
-      >
+      <div class="product-photo">
         <img
           loading="lazy"
           src="${escapeHTML(imageUrl(product))}"
           alt="${escapeHTML(product.title)}"
         />
-      </a>
-
-      <!-- Favorite Button -->
+      </div>
       <button
-        class="favorite-button ${isFavorite ? "active" : ""}"
+        class="favorite-button ${favoriteSelected ? "active" : ""}"
         type="button"
-        data-fav="${escapeHTML(productId)}"
+        data-favorite-id="${escapeHTML(productId)}"
         aria-label="${favoriteLabel}: ${escapeHTML(product.title)}"
-        aria-pressed="${isFavorite}"
+        aria-pressed="${favoriteSelected}"
       >
         ${favoriteSymbol}
       </button>
-
-      <!-- Product Information -->
       <div class="product-meta">
 
         <span class="eyebrow">
@@ -597,18 +434,16 @@ export function productCard(product) {
         <a href="${productUrl(productId)}">
           <h3>${escapeHTML(product.title)}</h3>
         </a>
-
-        <!-- Price and Cart Button -->
         <div class="product-bottom">
 
           <strong>
-            ${money(product.price)}
+            ${formatPrice(product.price)}
           </strong>
 
           <button
             class="add-button"
             type="button"
-            data-add="${escapeHTML(productId)}"
+            data-add-to-cart="${escapeHTML(productId)}"
             aria-label="Add ${escapeHTML(product.title)} to cart"
             ${soldOut ? "disabled" : ""}
           >
